@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring Sampah Pintar</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-main: #2b2d42;
+            --text-sub: #8d99ae;
+            --success: #2ec4b6;
+            --danger: #ef233c;
+            --radius: 16px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: var(--text-sub);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        /* GRID SYSTEM UTAMA */
+        .dashboard-grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: 1fr; /* Default Mobile (1 Kolom) */
+        }
+
+        /* CARD STATUS (Top Row) */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card-label {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .card-sub {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            color: var(--text-sub);
+        }
+
+        /* Indikator Status Warna */
+        .status-aman { color: var(--success); }
+        .status-bahaya { color: var(--danger); animation: pulse 2s infinite; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        /* CONTENT ROW (Chart & Table) */
+        .content-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        /* STYLE TABEL */
+        .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: var(--text-sub);
+            padding: 12px 15px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover { background-color: #f8f9fa; }
+
+        /* LOADING & FOOTER */
+        .last-update {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: var(--text-sub);
+        }
+
+        /* --- RESPONSIVE LOGIC (MEDIA QUERIES) --- */
+        
+        /* Tablet & Desktop (Landscape) */
+        @media (min-width: 900px) {
+            .content-row {
+                /* Chart ambil 2 bagian, Tabel ambil 1 bagian */
+                grid-template-columns: 2fr 1fr; 
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🗑️ Smart Trash Bin</h1>
+            <p>Sistem Monitoring Kapasitas Sampah Real-Time</p>
+        </header>
+
+        <div class="dashboard-grid">
+            
+            <div class="stats-row">
+                <div class="card">
+                    <span class="card-label">Kapasitas Sampah</span>
+                    <div class="card-value" id="val-kapasitas">0%</div>
+                    <div class="card-sub">Sensor Jarak: <span id="val-jarak">-</span> cm</div>
+                    <div style="background:#eee; height:5px; width:100%; margin-top:15px; border-radius:10px;">
+                        <div id="progress-bar" style="background:var(--primary-color); height:100%; width:0%; border-radius:10px; transition: width 0.5s;"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <span class="card-label">Status Kondisi</span>
+                    <div class="card-value" id="val-status" style="font-size: 2rem;">Loading...</div>
+                    <div class="card-sub">Kondisi terkini alat</div>
+                </div>
+
+                <div class="card">
+                    <span class="card-label">Log Terakhir</span>
+                    <div class="card-value" id="val-jam" style="font-size: 1.8rem;">--:--</div>
+                    <div class="card-sub" id="val-tanggal">-</div>
+                </div>
+            </div>
+
+            <div class="content-row">
+                <div class="card">
+                    <span class="card-label">📈 Tren Kenaikan Kapasitas</span>
+                    <canvas id="myChart" style="max-height: 350px;"></canvas>
+                </div>
+
+                <div class="card table-container">
+                    <span class="card-label">📝 Riwayat Data (Terbaru)</span>
+                    <table id="history-table">
+                        <thead>
+                            <tr>
+                                <th>Waktu</th>
+                                <th>Isi</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="last-update" id="footer-msg">Menghubungkan ke server...</div>
+    </div>
+
+    <script>
+        // --- KONFIGURASI API ---
+        // Ganti dengan URL Script Google Anda yang support '?action=baca_semua'
+        const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzs3xFD2U2REsEq18Kb0UDq0emmOdwa-Ha_B6zwHQn5uAKZOBK_MLqyCGyPyHPhoR1mpg/exec";
+
+        // --- SETUP CHART JS ---
+        const ctx = document.getElementById('myChart').getContext('2d');
+        const myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Kapasitas (%)',
+                    data: [],
+                    borderColor: '#4361ee',
+                    backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100, grid: { color: '#f0f0f0' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // --- FUNGSI UTAMA ---
+        async function fetchData() {
+            try {
+                const footer = document.getElementById("footer-msg");
+                footer.innerText = "🔄 Mengambil data...";
+                
+                // Fetch Mode Baca Semua untuk Grafik & Tabel
+                const response = await fetch(URL_SCRIPT + "?action=baca_semua");
+                const data = await response.json();
+
+                if (data.length > 0) {
+                    // Ambil data paling terakhir (Data Terbaru)
+                    const latest = data[data.length - 1];
+
+                    // 1. UPDATE KARTU STATUS
+                    updateCards(latest);
+
+                    // 2. UPDATE GRAFIK (Ambil 15 data terakhir)
+                    updateChart(data.slice(-15));
+
+                    // 3. UPDATE TABEL (Ambil 30 data terakhir & balik urutan)
+                    updateTable(data.slice(-30).reverse());
+
+                    const now = new Date();
+                    footer.innerText = "✅ Data diperbarui: " + now.toLocaleTimeString();
+                }
+
+            } catch (error) {
+                console.error("Error fetching data:", error);
+                document.getElementById("val-status").innerText = "Offline";
+                document.getElementById("val-status").className = "card-value status-bahaya";
+                document.getElementById("footer-msg").innerText = "❌ Gagal terhubung ke server.";
+            }
+        }
+
+        function updateCards(data) {
+            // Update Angka
+            document.getElementById("val-kapasitas").innerText = data.kapasitas + "%";
+            document.getElementById("val-jarak").innerText = data.jarak;
+
+            // Visual Progress Bar
+            document.getElementById("progress-bar").style.width = data.kapasitas + "%";
+            
+            // Logic Warna Status
+            const elStatus = document.getElementById("val-status");
+            elStatus.innerText = data.status;
+            
+            // Ubah warna progress bar & teks berdasarkan status
+            const progressBar = document.getElementById("progress-bar");
+            if (data.status.toUpperCase().includes("WAJIB") || data.kapasitas > 80) {
+                elStatus.className = "card-value status-bahaya";
+                progressBar.style.backgroundColor = "#ef233c"; // Merah
+            } else {
+                elStatus.className = "card-value status-aman";
+                progressBar.style.backgroundColor = "#2ec4b6"; // Hijau Teal
+            }
+
+            // Update Waktu
+            const dateObj = new Date(data.waktu);
+            document.getElementById("val-jam").innerText = dateObj.toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'});
+            document.getElementById("val-tanggal").innerText = dateObj.toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'});
+        }
+
+        function updateChart(dataHistory) {
+            // Mapping Data
+            const labels = dataHistory.map(d => {
+                const t = new Date(d.waktu);
+                return t.getHours() + ":" + (t.getMinutes()<10?'0':'') + t.getMinutes();
+            });
+            const values = dataHistory.map(d => d.kapasitas);
+
+            myChart.data.labels = labels;
+            myChart.data.datasets[0].data = values;
+            myChart.update();
+        }
+
+        function updateTable(dataReverse) {
+            const tbody = document.querySelector("#history-table tbody");
+            tbody.innerHTML = ""; // Reset isi tabel
+
+            dataReverse.forEach(row => {
+                const dateObj = new Date(row.waktu);
+                const timeStr = dateObj.toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'});
+                
+                // Badge warna status di tabel
+                const isFull = row.status.toUpperCase().includes("WAJIB") || row.kapasitas > 80;
+                const statusColor = isFull ? "#ef233c" : "#2ec4b6";
+
+                const tr = `
+                    <tr>
+                        <td>${timeStr}</td>
+                        <td><b>${row.kapasitas}%</b></td>
+                        <td style="color:${statusColor}; font-weight:bold;">${row.status}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += tr;
+            });
+        }
+
+        // --- INTERVAL ---
+        fetchData(); // Jalan pertama kali
+        setInterval(fetchData, 5000); // Update tiap 5 detik
+
+    </script>
+</body>
+</html>
