@@ -1,0 +1,318 @@
+/* --- DEFINISI VARIABEL WARNA (THEMING) --- */
+:root {
+    /* Default: LIGHT MODE (Warm Cream) */
+    --bg-color: #FFF8F0;      /* Cream lembut */
+    --card-bg: #FFFFFF;       /* Putih */
+    --text-main: #422006;     /* Coklat tua */
+    --text-sub: #927563;      /* Coklat muda */
+    --primary: #FF7F50;       /* Coral/Oranye hangat */
+    --primary-soft: rgba(255, 127, 80, 0.15);
+    --border: #F3E5D8;
+    
+    --success: #2A9D8F;       /* Hijau Tosca */
+    --danger: #E76F51;        /* Merah Bata */
+    --warning: #E9C46A;       /* Kuning Mustard */
+    --night: #264653;         /* Biru Gelap */
+    
+    --shadow: 0 8px 30px rgba(231, 111, 81, 0.08);
+    --radius: 20px;
+}
+
+/* DARK MODE (Cozy Night) */
+[data-theme="dark"] {
+    --bg-color: #121212;      /* Hitam soft */
+    --card-bg: #1E1E1E;       /* Abu gelap */
+    --text-main: #E0E0E0;     /* Putih tulang */
+    --text-sub: #A0A0A0;      /* Abu muda */
+    --primary: #FFB74D;       /* Emas/Amber */
+    --primary-soft: rgba(255, 183, 77, 0.1);
+    --border: #333333;
+    
+    --success: #4DB6AC;       /* Teal terang */
+    --danger: #EF5350;        /* Merah terang */
+    --warning: #FFD54F;       /* Kuning terang */
+    --night: #90CAF9;         /* Biru muda */
+
+    --shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--bg-color);
+    margin: 0;
+    padding: 20px;
+    color: var(--text-main);
+    transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* --- HEADER & TOGGLE --- */
+.header-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    background: var(--card-bg);
+    padding: 20px 30px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+
+.header-title h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.header-title p {
+    margin: 5px 0 0;
+    font-size: 0.9rem;
+    color: var(--text-sub);
+}
+
+/* TOMBOL GANTI TEMA */
+.theme-toggle {
+    background: var(--bg-color);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 10px 15px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.theme-toggle:hover {
+    transform: scale(1.05);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* --- GRID UTAMA --- */
+.dashboard-grid {
+    display: grid;
+    gap: 25px;
+    grid-template-columns: 1fr;
+}
+
+/* CARDS */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 25px;
+}
+
+.card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 25px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    border-color: var(--primary);
+}
+
+.card-icon {
+    font-size: 1.5rem;
+    color: var(--primary);
+    margin-bottom: 15px;
+    background: var(--primary-soft);
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+
+.card-label {
+    font-size: 0.85rem;
+    color: var(--text-sub);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.card-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 10px 0;
+}
+
+.card-sub {
+    font-size: 0.9rem;
+    color: var(--text-sub);
+}
+
+.card-header-flex {
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center; 
+    margin-bottom:20px;
+}
+
+/* Progress Bar */
+.progress-container {
+    background:var(--bg-color); 
+    height:8px; 
+    width:100%; 
+    border-radius:10px; 
+    overflow:hidden;
+}
+
+#progress-bar {
+    background:var(--primary); 
+    height:100%; 
+    width:0%; 
+    border-radius:10px; 
+    transition: width 0.5s;
+}
+
+/* STATUS COLORS */
+.status-aman { color: var(--success); }
+.status-bahaya { color: var(--danger); animation: pulse 2s infinite; }
+.status-warn { color: var(--warning); }
+
+@keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.02); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+/* CONTENT ROW */
+.content-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 25px;
+}
+
+/* TABEL */
+.table-container {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    font-size: 0.9rem;
+}
+
+th {
+    color: var(--text-sub);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 15px;
+}
+
+td {
+    background: var(--bg-color);
+    padding: 15px;
+    color: var(--text-main);
+}
+
+tr td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+tr td:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+
+/* BADGES */
+.badge {
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+.bg-red { background: rgba(231, 111, 81, 0.15); color: var(--danger); }
+.bg-green { background: rgba(42, 157, 143, 0.15); color: var(--success); }
+.bg-yellow { background: rgba(233, 196, 106, 0.15); color: var(--warning); }
+.bg-night { background: rgba(38, 70, 83, 0.15); color: var(--night); }
+
+[data-theme="dark"] .bg-night { background: rgba(144, 202, 249, 0.15); color: var(--night); }
+
+.footer-msg {
+    text-align:center; 
+    margin-top:30px; 
+    color:var(--text-sub); 
+    font-size:0.8rem;
+}
+
+/* RESPONSIVE */
+@media (min-width: 900px) {
+    .content-row { grid-template-columns: 2fr 1.2fr; }
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-color); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+
+.mt-10 {
+    margin-top: 10px;
+}
+
+/* Pengganti style="font-size: 1.8rem;" */
+.text-xl {
+    font-size: 1.8rem;
+}
+
+/* Pengganti style icon color */
+.icon-sub {
+    color: var(--text-sub);
+}
+
+/* Pengganti style container chart */
+.chart-container {
+    position: relative; 
+    height: 300px;
+}
+
+/* Pengganti style flex di header card */
+.card-header-flex {
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    margin-bottom: 20px;
+}
+
+/* Pengganti style Progress Bar Container */
+.progress-track {
+    background: var(--bg-color); 
+    height: 8px; 
+    width: 100%; 
+    border-radius: 10px; 
+    overflow: hidden;
+}
+
+/* Pengganti style Progress Bar Value */
+#progress-bar {
+    background: var(--primary); 
+    height: 100%; 
+    width: 0%; /* Default width */
+    border-radius: 10px; 
+    transition: width 0.5s, background-color 0.5s;
+}
+
+/* Pengganti style Footer */
+.footer-msg {
+    text-align: center; 
+    margin-top: 30px; 
+    color: var(--text-sub); 
+    font-size: 0.8rem;
+}
